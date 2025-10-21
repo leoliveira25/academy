@@ -1,0 +1,361 @@
+{
+	"info": {
+		"_postman_id": "460696ab-b824-4739-9149-b86242c32539",
+		"name": "Blacklist",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+		"_exporter_id": "34514175",
+		"_collection_link": "https://www.postman.com/requisicao-6449/workspace/blacklist/collection/34514175-460696ab-b824-4739-9149-b86242c32539?action=share&source=collection_link&creator=34514175"
+	},
+	"item": [
+		{
+			"name": "Auth",
+			"item": [
+				{
+					"name": "api/validatetoken/",
+					"protocolProfileBehavior": {
+						"disableBodyPruning": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{BaseUrl}}/validateToken/",
+							"host": [
+								"{{BaseUrl}}"
+							],
+							"path": [
+								"validateToken",
+								""
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "api/login/",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"// Obter o corpo da resposta\r",
+									"const responseBody = pm.response.json();\r",
+									"\r",
+									"// Armazenar token no Global (se existir)\r",
+									"if (responseBody.token) {\r",
+									"    pm.globals.set(\"tokenValue\", responseBody.token);\r",
+									"}\r",
+									"\r",
+									"// Obter userId do Environment (caso esteja configurado)\r",
+									"const envUserId = pm.environment.get(\"userId\");\r",
+									"\r",
+									"// Teste: Status 200\r",
+									"pm.test(\"Retorna código 200\", function() {\r",
+									"    pm.response.to.have.status(200);\r",
+									"});\r",
+									"\r",
+									"// Teste: Token existe\r",
+									"pm.test(\"Verifica se token existe\", function() {\r",
+									"    pm.expect(responseBody.token, \"Token não encontrado\").to.exist;\r",
+									"});\r",
+									"\r",
+									"// Teste: user_id existe\r",
+									"pm.test(\"Verifica se user_id existe\", () => {\r",
+									"    if (responseBody.user_id) {\r",
+									"        console.log(\"user_id obtido do corpo da resposta:\", responseBody.user_id);\r",
+									"        pm.expect(responseBody.user_id).to.exist;\r",
+									"    } else if (envUserId) {\r",
+									"        console.log(\"user_id obtido do Environment:\", envUserId);\r",
+									"        pm.expect(envUserId).to.exist;\r",
+									"    } else {\r",
+									"        pm.expect.fail(\"user_id não encontrado nem no corpo da resposta nem no Environment\");\r",
+									"    }\r",
+									"});\r",
+									"\r",
+									"// Teste: Mensagem de autenticação (flexível)\r",
+									"pm.test(\"Mensagem de autenticação contém 'autenticação'\", () => {\r",
+									"    pm.expect(responseBody.msg, \"Mensagem de autenticação não encontrada\").to.include(\"autenticação\");\r",
+									"});\r",
+									"\r",
+									"// Armazenar mensagem de resposta no Environment\r",
+									"if (responseBody.msg) {\r",
+									"    pm.environment.set(\"responseMessage\", responseBody.msg);\r",
+									"}\r",
+									"\r",
+									"\r",
+									""
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						},
+						{
+							"listen": "prerequest",
+							"script": {
+								"exec": [
+									"// ---------- Configurações (opcionais) ----------\r",
+									"const useNameForEmail = true; // se false, gera email aleatório\r",
+									"const domain = pm.environment.get(\"emailDomain\") || \"test.com.br\"; // domínio padrão\r",
+									"const nameSource = pm.environment.get(\"mockFullName\") || \"Joana Silva\"; // se quiser controlar o nome\r",
+									"const formattedCPF = true; // true => 000.000.000-00, false => somente dígitos\r",
+									"\r",
+									"// ---------- Funções ----------\r",
+									"// gera array com n dígitos aleatórios (0-9)\r",
+									"function randomDigitsArray(n) {\r",
+									"  const a = [];\r",
+									"  for (let i = 0; i < n; i++) a.push(Math.floor(Math.random() * 10));\r",
+									"  return a;\r",
+									"}\r",
+									"\r",
+									"// calcula dígito verificador do CPF para pesos decrescentes\r",
+									"function calcCpfDigit(digs, startWeight) {\r",
+									"  let sum = 0;\r",
+									"  for (let i = 0; i < digs.length; i++) {\r",
+									"    sum += digs[i] * (startWeight - i);\r",
+									"  }\r",
+									"  const mod = sum % 11;\r",
+									"  return (mod < 2) ? 0 : 11 - mod;\r",
+									"}\r",
+									"\r",
+									"// formata CPF: 000.000.000-00\r",
+									"function formatCPF(digs) {\r",
+									"  return `${digs.slice(0,3).join('')}.${digs.slice(3,6).join('')}.${digs.slice(6,9).join('')}-${digs.slice(9,11).join('')}`;\r",
+									"}\r",
+									"\r",
+									"// limpa e transforma nome para email (sem acentos)\r",
+									"function sanitizeNameForEmail(name) {\r",
+									"  // remover espaços duplicados, acentos e caracteres não alfanuméricos (exceto ponto e underline)\r",
+									"  const from = \"ÁÀÂÃÄáàâãäÉÈÊËéèêëÍÌÎÏíìîïÓÒÔÕÖóòôõöÚÙÛÜúùûüÇçÑñ\";\r",
+									"  const to   = \"AAAAAaaaaaEEEEeeeeIIIIiiiiOOOOOoooooUUUUuuuuCcNn\";\r",
+									"  let s = name.normalize(\"NFD\").replace(/[\\u0300-\\u036f]/g, \"\"); // remove acentos (backup)\r",
+									"  s = s.replace(/[^a-zA-Z0-9\\s\\._-]/g, \"\"); // remover demais símbolos\r",
+									"  s = s.trim().replace(/\\s+/g, \".\").toLowerCase();\r",
+									"  return s;\r",
+									"}\r",
+									"\r",
+									"// gera email a partir do nome ou aleatório\r",
+									"function generateEmail(name, domain) {\r",
+									"  const ts = Date.now().toString().slice(-5); // sufixo curto para unicidade\r",
+									"  if (!name || !useNameForEmail) {\r",
+									"    // email aleatório\r",
+									"    const rnd = Math.random().toString(36).substring(2,8);\r",
+									"    return `user.${rnd}.${ts}@${domain}`;\r",
+									"  }\r",
+									"  const base = sanitizeNameForEmail(name);\r",
+									"  // evite e-mails com muitos pontos consecutivos\r",
+									"  const baseClean = base.replace(/\\.{2,}/g, \".\");\r",
+									"  return `${baseClean}+${ts}@${domain}`;\r",
+									"}\r",
+									"\r",
+									"// ---------- Geração do CPF válido ----------\r",
+									"const firstNine = randomDigitsArray(9); // 9 dígitos aleatórios\r",
+									"const d1 = calcCpfDigit(firstNine, 10);\r",
+									"const d2 = calcCpfDigit(firstNine.concat([d1]), 11);\r",
+									"const cpfDigits = firstNine.concat([d1, d2]);\r",
+									"const cpfPlain = cpfDigits.join(\"\");\r",
+									"const cpfMasked = formatCPF(cpfDigits);\r",
+									"\r",
+									"// ---------- Geração do e-mail ----------\r",
+									"const email = generateEmail(nameSource, domain);\r",
+									"\r",
+									"// ---------- Persistir em variáveis do Postman ----------\r",
+									"pm.environment.set(\"mockCpf\", cpfPlain);            // sem formatação\r",
+									"pm.environment.set(\"mockCpfFormatted\", cpfMasked);  // com máscara (000.000.000-00)\r",
+									"pm.environment.set(\"mockEmail\", email);\r",
+									"\r",
+									"// logs para o Postman Console\r",
+									"console.log(\"mockCpf:\", cpfPlain);\r",
+									"console.log(\"mockCpfFormatted:\", cpfMasked);\r",
+									"console.log(\"mockEmail:\", email);\r",
+									"\r",
+									"\r",
+									"\r",
+									""
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\r\n    \"mail\": \"{{mail}}\",\r\n    \"password\": \"{{password}}\"\r\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{BaseUrl}}/login/",
+							"host": [
+								"{{BaseUrl}}"
+							],
+							"path": [
+								"login",
+								""
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "Company",
+			"item": [
+				{
+					"name": "api/company/",
+					"protocolProfileBehavior": {
+						"disableBodyPruning": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{BaseUrl}}company/",
+							"host": [
+								"{{BaseUrl}}company"
+							],
+							"path": [
+								""
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "api/company/status/{id}",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"var jsonData = pm.response.json();\r",
+									"const updateCompany = jsonData.updateCompany;\r",
+									"const expectedStatus = (pm.environment.get(\"Status\") === \"true\"); \r",
+									"\r",
+									"pm.test(\"Status alterado com sucesso\", function () {\r",
+									"    pm.response.to.have.status(200);\r",
+									"});\r",
+									"\r",
+									"pm.test(\"Verifica propriedade e tipo de status\", function () {\r",
+									"    pm.expect(updateCompany.status).to.be.a('boolean');\r",
+									"    pm.expect(updateCompany.status).to.eql(expectedStatus);\r",
+									"});\r",
+									"\r",
+									"/*\r",
+									"pm.test(\"Mensagem de sucesso\", function () {\r",
+									"    var jsonData = pm.response.json();\r",
+									"    pm.expect(jsonData.message).to.eql(\"Status da empresa atualizado com sucesso\");\r",
+									"}); */\r",
+									""
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						},
+						{
+							"listen": "prerequest",
+							"script": {
+								"exec": [
+									""
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						}
+					],
+					"request": {
+						"method": "PUT",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\r\n  \"status\": {{Status}}\r\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{BaseUrl}}company/status/{{userIdcompany}}",
+							"host": [
+								"{{BaseUrl}}company"
+							],
+							"path": [
+								"status",
+								"{{userIdcompany}}"
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		}
+	],
+	"auth": {
+		"type": "apikey",
+		"apikey": [
+			{
+				"key": "key",
+				"value": "Authorization",
+				"type": "string"
+			},
+			{
+				"key": "value",
+				"value": "{{tokenadmin}}",
+				"type": "string"
+			}
+		]
+	},
+	"event": [
+		{
+			"listen": "prerequest",
+			"script": {
+				"type": "text/javascript",
+				"packages": {},
+				"requests": {},
+				"exec": [
+					""
+				]
+			}
+		},
+		{
+			"listen": "test",
+			"script": {
+				"type": "text/javascript",
+				"packages": {},
+				"requests": {},
+				"exec": [
+					""
+				]
+			}
+		}
+	]
+}

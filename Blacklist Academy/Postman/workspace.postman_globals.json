@@ -1,0 +1,45 @@
+{
+	"id": "1cc0d1f0-c1ea-420c-8225-81a956e696ff",
+	"values": [
+		{
+			"key": "BaseUrl",
+			"value": "https://api-blacklist.qacoders.dev.br/api/",
+			"type": "default",
+			"enabled": true
+		},
+		{
+			"key": "mail",
+			"value": "sysadmin@qacoders.com",
+			"type": "secret",
+			"enabled": true
+		},
+		{
+			"key": "password",
+			"value": "1234@Test",
+			"type": "secret",
+			"enabled": true
+		},
+		{
+			"key": "id",
+			"value": "68d41b12487bb1fc155d81c2",
+			"type": "secret",
+			"enabled": true
+		},
+		{
+			"key": "tokenValue",
+			"value": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJfaWQiOiI2OGQ0MWIxMjQ4N2JiMWZjMTU1ZDgxYzIiLCJ1c2VySWQiOiI2OGQ0MWIxMjQ4N2JiMWZjMTU1ZDgxYzIiLCJuYW1lIjoiUWEtQ29kZXJzLVNZU0FETUlOIiwibWFpbCI6InN5c2FkbWluQHFhY29kZXJzLmNvbSIsImFjY2Vzc1Byb2ZpbGUiOiJTWVNBRE1JTiIsImlhdCI6MTc2MTA4NTQwOCwiZXhwIjoxNzYxMTcxODA4fQ.ocTLzERzyz52KbWmiIpNBbILnH6bsUq8eKe6utTjGio",
+			"type": "any",
+			"enabled": true
+		},
+		{
+			"key": "tokenadmin",
+			"value": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJfaWQiOiI2OGQ0MWIxMjQ4N2JiMWZjMTU1ZDgxYzIiLCJ1c2VySWQiOiI2OGQ0MWIxMjQ4N2JiMWZjMTU1ZDgxYzIiLCJuYW1lIjoiUWEtQ29kZXJzLVNZU0FETUlOIiwibWFpbCI6InN5c2FkbWluQHFhY29kZXJzLmNvbSIsImFjY2Vzc1Byb2ZpbGUiOiJTWVNBRE1JTiIsImlhdCI6MTc2MTA4NTQwOCwiZXhwIjoxNzYxMTcxODA4fQ.ocTLzERzyz52KbWmiIpNBbILnH6bsUq8eKe6utTjGio",
+			"type": "default",
+			"enabled": true
+		}
+	],
+	"name": "Globals",
+	"_postman_variable_scope": "globals",
+	"_postman_exported_at": "2025-10-21T23:45:32.559Z",
+	"_postman_exported_using": "Postman/11.68.0"
+}
